@@ -46,21 +46,32 @@ class DiceScreen extends StatelessWidget {
         spacing: 10,
         runSpacing: 10,
         children: diceTypes.map((sides) {
-          return OutlinedButton(
-            // INTENT: Despachar el Intent de Tirar Dados
-            onPressed: isRolling
-                ? null // Deshabilitar si está rodando
-                : () => context.read<DiceCubit>().rollDice(count: 1, sides: sides),
-            style: OutlinedButton.styleFrom(
-              // Colores temáticos, Rojo para d20
-              backgroundColor: sides == 20 ? Colors.redAccent.withOpacity(0.2) : Colors.indigo.withOpacity(0.2),
-              side: BorderSide(color: sides == 20 ? Colors.redAccent : Colors.indigo),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            ),
-            child: Text(
-              'd$sides', // Solo mostramos 'd4', 'd6', etc.
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+          // Determinamos el color temático (Rojo para d20, Índigo para el resto)
+          final isD20 = sides == 20;
+
+          return SizedBox( // Usamos SizedBox para forzar un tamaño uniforme y cuadrado
+            width: 60,
+            height: 60,
+            child: OutlinedButton(
+              // INTENT: Despachar el Intent de Tirar Dados
+              onPressed: isRolling
+                  ? null // Deshabilitar si está rodando
+                  : () => context.read<DiceCubit>().rollDice(count: 1, sides: sides),
+              style: OutlinedButton.styleFrom(
+                // Colores temáticos
+                backgroundColor: (isD20 ? Colors.redAccent : Colors.indigo).withOpacity(0.3),
+                side: BorderSide(
+                  color: isD20 ? Colors.redAccent : Colors.indigo,
+                  width: 2.0, // Borde más grueso
+                ),
+                // PROPIEDAD CLAVE: Borde rectangular con radio mínimo
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.0)),
+                padding: EdgeInsets.zero, // Eliminamos el padding interno
+              ),
+              child: Text(
+                'd$sides', // Solo mostramos 'd4', 'd6', etc.
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              ),
             ),
           );
         }).toList(),
